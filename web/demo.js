@@ -24,6 +24,8 @@ window.workshopDemo = (action, token, data) => {
     }else if(action==='confirm' && mine?.status==='held'){
       mine.status='booked';
       mine.reference='SL-'+crypto.randomUUID().slice(0,8).toUpperCase();
+    }else if(action==='cancel' && mine?.status==='booked'){
+      mine.status='released';
     }else if(action==='release' && mine?.status==='held'){
       mine.status='released';
     }else if(!mine || mine.status==='expired'){

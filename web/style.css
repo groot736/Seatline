@@ -72,3 +72,9 @@ main.wrap{padding-top:25px}
 #grid button:enabled:hover,.pass button:enabled:hover{transform:translateY(-2px)}
 @media(max-width:760px){.event{padding:26px 18px}.event .sub{max-width:70%;font-size:13px}.moon{width:74px;right:5%;top:36%}.event:after,.event .sub:after{left:35%}.event h1{font-size:clamp(27px,6.5vw,40px)}.eyebrow{font-size:10px}.event .sub{max-width:62%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
+#tickets{margin:16px 0;padding:14px 20px;background:white;border-radius:18px}
+#history{display:flex;flex-wrap:wrap;gap:6px}
+#history button{padding:8px;border-radius:8px;background:#ebf5e6;color:#0e362a}
+.pass #print,.pass #cancel{background:#ffffff16;color:white;margin-top:10px}
+.pass #cancel{color:#ffd0b5;background:none}
+@media print{header,.map,button,#tickets,.gallery-back{display:none!important}.layout{display:block}.pass,.event,.pass *, .event *{background:none!important;color:black!important}.moon{display:none}}

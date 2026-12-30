@@ -17,6 +17,7 @@ class Problem(Exception):
 
 
 class Ledger:
+    integrity_error = sqlite3.IntegrityError
     def __init__(self, path, clock=time.time):
         self.path, self.clock = path, clock
         with self.connection() as db:
@@ -80,14 +81,14 @@ class Ledger:
             now = int(self.clock())
             rows = db.execute("""SELECT seat, status FROM claims JOIN reservations USING(token)
                                  WHERE status='booked' OR (status='held' AND expires>?)""", (now,))
-            occupied = dict(rows)
+            occupied = {r["seat"]: r["status"] for r in rows}
             mine = self._find(db, token) if token else None
             return dict(now=now, limit=LIMIT, ttl=TTL,
                         seats={s: occupied.get(s, "free") for s in SEATS},
                         mine=self._describe(mine, now) if mine else None)
 
     def change(self, action, token, seats=None):
-        if action not in ("hold", "confirm", "release"):
+        if action not in ("hold", "confirm", "release", "cancel"):
             raise Problem(404, "Unknown action")
         if not isinstance(token, str) or not token:
             raise Problem(400, "A reservation token is required")
@@ -106,11 +107,17 @@ class Ledger:
                                (token, request, now + TTL))
                     try:
                         db.executemany("INSERT INTO claims VALUES (?,?)", [(s, token) for s in seats])
-                    except sqlite3.IntegrityError as error:
+                    except self.integrity_error as error:
                         # Raising out of the context rolls back every seat in this batch.
                         raise Problem(409, "A seat was just taken. Please review your selection.") from error
             elif not row:
                 raise Problem(404, "Reservation not found")
+            elif action == "cancel":
+                if row["status"] == "booked":
+                    db.execute("DELETE FROM claims WHERE token=?", (token,))
+                    db.execute("UPDATE reservations SET status='released' WHERE token=?", (token,))
+                elif row["status"] != "released" or not row["reference"]:
+                    raise Problem(409, "Only confirmed bookings can be cancelled")
             elif row["status"] == "held":
                 if action == "confirm":
                     reference = "SL-" + uuid.uuid4().hex[:12].upper()

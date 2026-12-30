@@ -3,6 +3,29 @@ const el = id => document.getElementById(id);
 const chosen = new Set();
 const buttons = new Map();
 let token = sessionStorage.getItem('seatline');
+let wallet = JSON.parse(sessionStorage.getItem('sl.wallet') || '{}');
+function tickets(mine) {
+  if (token && mine?.status === 'booked') wallet[token] = mine.reference;
+  else if (token && (!mine || ['released','expired'].includes(mine.status))) delete wallet[token];
+  sessionStorage.setItem('sl.wallet', JSON.stringify(wallet));
+  const other = Object.entries(wallet).filter(([id]) => id !== token);
+  el('tickets').hidden = !other.length || mine?.status === 'held';
+  el('history').replaceChildren(...other.map(([id,ref]) => {
+    const b = document.createElement('button');
+    b.textContent = ref + ' →';
+    b.onclick = () => {
+      if (pending || state.mine?.status === 'held') return;
+      saveToken(id); chosen.clear(); state = null;
+      el('primary').disabled = el('cancel').disabled = true;
+      sync();
+    };
+    return b;
+  }));
+}
+el('print').onclick = () => window.print();
+el('cancel').onclick = () => {
+  if (state?.mine?.status === 'booked' && confirm('Cancel this ticket and free all its seats?')) submit('cancel');
+};
 let state, receivedAt, pending = false, generation = 0;
 
 function saveToken(value) {
@@ -26,6 +49,7 @@ async function request(action, data) {
 }
 
 function toggle(seat) {
+  if (!state) return;
   if (chosen.has(seat)) chosen.delete(seat);
   else if (chosen.size < state.limit) chosen.add(seat);
   else {
@@ -72,6 +96,8 @@ function draw() {
   el('clock').textContent = booked ? mine.reference : '';
   el('primary').textContent = booked ? 'New booking' : held ? 'Confirm booking' : 'Hold seats';
   el('primary').disabled = pending || !picks.length;
+  el('print').hidden = el('cancel').hidden = !booked;
+  el('cancel').disabled = pending;
   el('release').hidden = !held;
   el('release').disabled = pending;
   tick();
@@ -91,9 +117,10 @@ async function sync() {
     const result = await request('seats');
     if (id !== generation) return;
     state = result;
+    tickets(state.mine);
     receivedAt = performance.now();
     if (state.mine?.status === 'expired' || state.mine?.status === 'released') {
-      el('notice').textContent = state.mine.status === 'expired' ? 'Hold expired. Choose again.' : 'Hold released.';
+      el('notice').textContent = state.mine.status === 'expired' ? 'Hold expired. Choose again.' : state.mine.reference ? 'Booking cancelled.' : 'Hold released.';
       state.mine = null;
       chosen.clear();
     }
@@ -105,7 +132,7 @@ async function sync() {
         el('notice').textContent = 'Availability changed. Check your selection.';
       }
     }
-    el('sync').textContent = 'Live seat map';
+    el('sync').textContent = window.workshopDemo ? 'Local demo' : 'Live seat map';
     el('sync').className = 'live';
     draw();
   } catch {

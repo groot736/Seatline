@@ -19,6 +19,17 @@ class LedgerTests(unittest.TestCase):
         self.ledger = Ledger(self.path, lambda: self.now)
         self.change = self.ledger.change
 
+    def test_cancel_ticket(self):
+        self.change("hold", "owner", ["A1","A2"])
+        self.change("confirm", "owner")
+        with self.assertRaises(Problem):
+            self.change("cancel", "other")
+        for _ in range(2):
+            self.assertEqual(self.change("cancel", "owner")["status"], "released")
+        self.change("hold", "next", ["A1","A2"])
+        with self.assertRaises(Problem):
+            self.change("confirm", "owner")
+
     def test_contention(self):
         participants = 24
         gate = threading.Barrier(participants, timeout=10)

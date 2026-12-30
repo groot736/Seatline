@@ -47,7 +47,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise Problem(400, "Invalid token format")
             if not write and self.path == "/api/seats":
                 return self.send(200, self.server.ledger.snapshot(token))
-            if not write or self.path not in ("/api/hold", "/api/confirm", "/api/release"):
+            if not write or self.path not in ("/api/hold", "/api/confirm", "/api/release", "/api/cancel"):
                 raise Problem(404, "Unknown resource")
             if self.headers.get_content_type() != "application/json":
                 raise Problem(415, "Expected application/json")
