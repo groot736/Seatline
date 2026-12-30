@@ -4,7 +4,7 @@
 
 Try two-minute seat holds across tabs in one browser. The Python server provides shared SQLite reservations when self-hosted.
 
-A local box office for a 60-seat photography workshop. Pick up to four seats, hold them for two minutes, then confirm or release the entire group. Two clients can see the same free seat. Only one can claim it.
+A workshop box office for a 60-seat photography workshop. Pick up to four seats, hold them for two minutes, then confirm or release the entire group. Two clients can see the same free seat. Only one can claim it.
 
 ![Seatline workshop seat map with two seats selected](preview.jpg)
 
@@ -22,6 +22,19 @@ Open [127.0.0.1:8090](http://127.0.0.1:8090) in two independent tabs. Choose D3 
 
 The demo starts with 16 booked seats in a temporary database. Run `python3 server.py` for a clean, persistent ledger in `seatline.sqlite3`. Override the file or port with `--db` and `--port`.
 
+## Shared deployment
+
+Run the Flask service with two Gunicorn workers, PostgreSQL and Redis on Docker Compose. In a fresh clone, generate a local password once. Keep the same .env when reusing the volume.
+
+```sh
+test -f .env || (umask 077 && python3 -c 'import secrets; print("DB_PASSWORD=" + secrets.token_hex(24))' > .env)
+docker compose up --build
+```
+
+Open http://localhost:8090 and check /health. The shared service acquires short Redis leases in sorted seat order to absorb bursts. A transaction-scoped PostgreSQL advisory lock serializes writes for this one workshop even if Redis is unavailable. The claims primary key enforces one owner per seat. Redis never decides whether a ticket is valid. For remote use, terminate HTTPS at a trusted proxy, limit request rates and keep both stores private.
+
+Use **Print ticket** to save a PDF. The ticket list is scoped to one tab. Before closing it, cancel any booking you no longer want. A reference alone cannot cancel a ticket. POST /api/cancel takes the original X-Reservation and an empty JSON object. Retries are safe.
+
 ## What prevents double booking?
 
 1. The UI polls every two seconds. Its map can lag behind a concurrent write, so the server decides every claim.
@@ -31,7 +44,7 @@ The demo starts with 16 booked seats in a temporary database. Run `python3 serve
 
 ## HTTP contract
 
-[The HTTP adapter](server.py) serves the UI and four JSON endpoints. Send `X-Reservation` with 32 lowercase hexadecimal characters from a random UUID without hyphens. Treat it as a private bearer token. The public seat map omits tokens and references.
+[The HTTP adapter](server.py) serves the UI and five JSON endpoints. Send `X-Reservation` with 32 lowercase hexadecimal characters from a random UUID without hyphens. Treat it as a private bearer token. The public seat map omits tokens and references.
 
 | Request | JSON body | Result |
 | --- | --- | --- |
