@@ -48,4 +48,11 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: python check_shared.py
-      - run: docker build -t seatline-ci .
+      - run: |
+          unset DATABASE_URL REDIS_URL
+          export DB_PASSWORD=$(openssl rand -hex 24)
+          docker compose up --build -d
+          curl -fsS --retry 12 --retry-delay 3 --retry-all-errors http://localhost:8090/health | grep ready
+          curl -fsS http://localhost:8090/ | grep Seatline
+          curl -fsS http://localhost:8090/api/seats | grep free
+          docker compose down
