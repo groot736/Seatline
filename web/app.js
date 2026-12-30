@@ -12,6 +12,7 @@ function saveToken(value) {
 }
 
 async function request(action, data) {
+  if (window.workshopDemo) return window.workshopDemo(action, token, data);
   const headers = token ? {'X-Reservation': token} : {};
   const options = {headers, signal: AbortSignal.timeout(8000)};
   if (data) {

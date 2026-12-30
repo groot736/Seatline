@@ -1,5 +1,9 @@
 # Seatline
 
+**[Open the interactive demo ↗](https://groot736.github.io/groot736/seatline/)**
+
+Try two-minute seat holds across tabs in one browser. The Python server provides shared SQLite reservations when self-hosted.
+
 A local box office for a 60-seat photography workshop. Pick up to four seats, hold them for two minutes, then confirm or release the entire group. Two clients can see the same free seat. Only one can claim it.
 
 ![Seatline workshop seat map with two seats selected](preview.jpg)

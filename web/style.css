@@ -53,3 +53,22 @@ button:focus-visible{outline:3px solid #498cff;outline-offset:2px}
 .foot{font-size:13px;text-align:center;margin-top:16px}
 @media(max-width:940px){.layout{grid-template-columns:1fr}main.wrap{max-width:740px}#grid{gap:1.2vw}}
 @media(max-width:600px){.map{padding:16px 12px 22px}.legend{font-size:11px;gap:5px}.legend span:before{width:10px;margin-right:4px}#grid{gap:1vw}#grid button{font-size:clamp(9px,2.5vw,13px);border-radius:5px;aspect-ratio:.86}.sub{font-size:14px}main.wrap{padding:24px 0}.stage{margin:20px auto 13px}.layout{margin-top:23px;gap:16px}.pass{padding:24px}.wrap{width:94%}}
+
+/* The event poster is built from overlapping ridges and a moonlit sky. */
+body{background:#e6eee9}
+main.wrap{padding-top:25px}
+.layout{margin-top:20px;gap:20px}
+.event{position:relative;isolation:isolate;border-radius:20px;overflow:hidden;padding:34px;background:linear-gradient(112deg,#0d2825 26%,#165154 67%,#448381);color:white}
+.event .eyebrow{color:#cdf58d}
+.event .sub{color:#d2e9e4}
+.event:before,.event:after,.moon:after{content:"";position:absolute;inset:0;z-index:-1}
+.event:before{background:radial-gradient(#f0fff0 1px,transparent 1.5px) 0 0/39px 39px;mask-image:linear-gradient(100deg,transparent 38%,#0009)}
+.moon{width:126px;aspect-ratio:1;position:absolute;right:12%;top:14%;background:#e0ff9c;box-shadow:0 0 55px #dfff9e44;border-radius:100%;z-index:-2}
+.event:after{z-index:-2;background:linear-gradient(156deg,transparent 66%,#1b4948 66%),linear-gradient(25deg,#123d39 44%,transparent 44%);clip-path:polygon(42% 100%,63% 37%,75% 76%,85% 55%,91% 68%,100% 21%,100% 100%);background-color:#2f6662}
+.event .moon:after{display:none}
+.event .sub:after{content:"";position:absolute;inset:0;z-index:-1;clip-path:polygon(51% 100%,67% 72%,76% 88%,92% 54%,100% 77%,100% 100%);background:#092d2a}
+.map,.pass{box-shadow:0 15px 38px -26px #16452e66}
+#grid button,.pass button{transition:background .18s,transform .18s}
+#grid button:enabled:hover,.pass button:enabled:hover{transform:translateY(-2px)}
+@media(max-width:760px){.event{padding:26px 18px}.event .sub{max-width:70%;font-size:13px}.moon{width:74px;right:5%;top:36%}.event:after,.event .sub:after{left:35%}.event h1{font-size:clamp(27px,6.5vw,40px)}.eyebrow{font-size:10px}.event .sub{max-width:62%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
