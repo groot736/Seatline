@@ -1,8 +1,8 @@
 # Seatline
 
-**[Open the interactive demo ↗](https://groot736.github.io/groot736/seatline/)**
+**[Open the interactive demo ↗](https://campus-lab-groot736.auralbasin4.chatgpt.site/seatline/)**
 
-Try two-minute seat holds across tabs in one browser. The Python server provides shared SQLite reservations when self-hosted.
+Compare availability in two different browsers. The public demo releases confirmed seats after 30 minutes. Use Docker for the PostgreSQL and Redis edition, or Python alone for SQLite.
 
 A workshop box office for a 60-seat photography workshop. Pick up to four seats, hold them for two minutes, then confirm or release the entire group. Two clients can see the same free seat. Only one can claim it.
 
@@ -51,6 +51,7 @@ Use **Print ticket** to save a PDF. The ticket list is scoped to one tab. Before
 | GET /api/seats | None | Availability, server time and the caller’s reservation if a token is supplied |
 | POST /api/hold | `{"seats":["D3","D4"]}` | Original or newly created reservation |
 | POST /api/confirm | `{}` | Confirmed reservation with reference |
+| POST /api/cancel | `{}` | Cancel a confirmed booking |
 | POST /api/release | `{}` | Released reservation |
 
 Use `Content-Type: application/json` for writes. Malformed selections return 400, unknown reservations return 404 and competing claims or invalid transitions return 409.
@@ -65,4 +66,4 @@ python3 -m unittest -v
 
 ## Scope
 
-This is a single-event, local demo. SQLite serializes writers. It works well for showing transaction boundaries on one machine. It does not implement accounts, payment, refunds, distributed locking or public hosting. The browser remembers a single reservation per tab. Save the reference before starting another booking. Historical tokens remain in the database to preserve retry semantics.
+The workshop has free entry. No accounts, payments or refunds are involved. The public sample uses an anonymous, shared SQLite-compatible D1 database with two-minute holds and 30-minute tickets. The [browser sandbox](https://groot736.github.io/groot736/seatline/) stores data on one device. Self-hosted Python deployments retain bookings until cancellation. Keep your tab open to manage confirmed tickets.

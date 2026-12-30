@@ -1,0 +1,20 @@
+name: Public sample smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths: ['smoke.mjs', '.github/workflows/live.yml']
+permissions:
+  contents: read
+jobs:
+  two-browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm install --no-save --ignore-scripts playwright-core@1.55.0
+      - run: node smoke.mjs
